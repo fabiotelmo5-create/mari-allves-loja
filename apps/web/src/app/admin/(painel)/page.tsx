@@ -164,6 +164,26 @@ export default async function AdminDashboardPage() {
             <p className="text-[11px] text-muted-foreground">
               Acompanhe pagamentos, separe e envie pedidos.
             </p>
+            <Link
+              href="/admin/estoque"
+              className="flex items-center justify-between rounded-lg bg-rosé-50 px-3 py-2 text-xs font-medium text-rosé-700 hover:bg-rosé-100"
+            >
+              Acompanhar estoque
+              <span aria-hidden>→</span>
+            </Link>
+            <p className="text-[11px] text-muted-foreground">
+              Veja saldo por tamanho e cor, incluindo estoque baixo.
+            </p>
+            <Link
+              href="/admin/clientes"
+              className="flex items-center justify-between rounded-lg bg-rosé-50 px-3 py-2 text-xs font-medium text-rosé-700 hover:bg-rosé-100"
+            >
+              Ver clientes
+              <span aria-hidden>→</span>
+            </Link>
+            <p className="text-[11px] text-muted-foreground">
+              Clientes cadastrados e compras como visitante.
+            </p>
           </div>
         </div>
       </div>

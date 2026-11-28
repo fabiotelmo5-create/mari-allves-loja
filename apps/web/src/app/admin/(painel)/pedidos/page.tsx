@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ChevronRight, ShoppingCart } from 'lucide-react';
-import { prisma } from '@mari-allves/db';
+import { Prisma, prisma } from '@mari-allves/db';
 import { requireAdmin } from '@/lib/auth';
 import { formatPrice } from '@/lib/utils';
 import {
@@ -25,15 +25,28 @@ function formatDate(date: Date) {
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; q?: string }>;
 }) {
   await requireAdmin();
 
-  const { status } = await searchParams;
+  const { status, q } = await searchParams;
   const filter = status && isOrderStatus(status) ? status : undefined;
+  const query = (q ?? '').trim().slice(0, 100);
+
+  const where: Prisma.OrderWhereInput = {};
+  if (filter) where.status = filter;
+  if (query) {
+    where.OR = [
+      { code: { contains: query, mode: 'insensitive' } },
+      { guestName: { contains: query, mode: 'insensitive' } },
+      { guestEmail: { contains: query, mode: 'insensitive' } },
+      { profile: { fullName: { contains: query, mode: 'insensitive' } } },
+      { profile: { email: { contains: query, mode: 'insensitive' } } },
+    ];
+  }
 
   const orders = await prisma.order.findMany({
-    where: filter ? { status: filter } : undefined,
+    where,
     orderBy: { createdAt: 'desc' },
     take: 100,
     include: {
@@ -47,13 +60,39 @@ export default async function AdminOrdersPage({
       <div>
         <h1 className="text-xl font-serif text-rosé-700">Pedidos</h1>
         <p className="text-sm text-muted-foreground">
-          {orders.length} pedido(s){filter ? ` com status "${ORDER_STATUS_LABELS[filter]}"` : ''}.
+          {orders.length} pedido(s){filter ? ` com status "${ORDER_STATUS_LABELS[filter]}"` : ''}
+          {query ? ` para "${query}"` : ''}.
         </p>
       </div>
 
+      <form method="get" className="flex flex-wrap items-center gap-2">
+        <input
+          name="q"
+          defaultValue={query}
+          placeholder="Buscar por pedido, cliente ou e-mail..."
+          className="input max-w-md flex-1"
+          aria-label="Buscar pedidos"
+        />
+        {filter && <input type="hidden" name="status" value={filter} />}
+        <button
+          type="submit"
+          className="rounded-lg bg-rosé-700 px-4 py-2 text-sm font-medium text-white hover:bg-rosé-600"
+        >
+          Buscar
+        </button>
+        {(query || filter) && (
+          <Link
+            href="/admin/pedidos"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-rosé-700 hover:bg-rosé-50"
+          >
+            Limpar
+          </Link>
+        )}
+      </form>
+
       <div className="flex flex-wrap gap-2">
         <Link
-          href="/admin/pedidos"
+          href={query ? `/admin/pedidos?q=${encodeURIComponent(query)}` : '/admin/pedidos'}
           className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
             !filter
               ? 'bg-rosé-700 text-white'
@@ -65,7 +104,7 @@ export default async function AdminOrdersPage({
         {ALL_ORDER_STATUSES.map((value) => (
           <Link
             key={value}
-            href={`/admin/pedidos?status=${value}`}
+            href={`/admin/pedidos?status=${value}${query ? `&q=${encodeURIComponent(query)}` : ''}`}
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
               filter === value
                 ? 'bg-rosé-700 text-white'
