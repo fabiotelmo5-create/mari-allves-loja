@@ -27,6 +27,13 @@ const productInclude = {
 
 type ProductWithRelations = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
+/** Rede extra: nunca expor produto sem estoque ativo, mesmo que o status esteja Publicado. */
+const inStockFilter: Prisma.ProductWhereInput = {
+  variants: {
+    some: { active: true, stock: { quantity: { gt: 0 } } },
+  },
+};
+
 function toProduct(row: ProductWithRelations): Product {
   return {
     id: row.id,
@@ -111,7 +118,7 @@ export async function listProducts(): Promise<Product[]> {
   }
 
   const rows = await prisma.product.findMany({
-    where: { status: 'PUBLICADO' },
+    where: { status: 'PUBLICADO', ...inStockFilter },
     include: productInclude,
     orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
   });
@@ -125,7 +132,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   }
 
   const row = await prisma.product.findFirst({
-    where: { slug, status: 'PUBLICADO' },
+    where: { slug, status: 'PUBLICADO', ...inStockFilter },
     include: productInclude,
   });
 
@@ -155,7 +162,7 @@ export async function getProductsByCategory(categorySlug: string): Promise<Produ
   }
 
   const rows = await prisma.product.findMany({
-    where: { status: 'PUBLICADO', category: { slug: categorySlug } },
+    where: { status: 'PUBLICADO', category: { slug: categorySlug }, ...inStockFilter },
     include: productInclude,
     orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
   });
@@ -181,6 +188,7 @@ export async function searchProducts(query: string): Promise<Product[]> {
   const rows = await prisma.product.findMany({
     where: {
       status: 'PUBLICADO',
+      ...inStockFilter,
       OR: [
         { name: { contains: term, mode: 'insensitive' } },
         { description: { contains: term, mode: 'insensitive' } },
@@ -201,7 +209,7 @@ export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
   }
 
   const rows = await prisma.product.findMany({
-    where: { status: 'PUBLICADO' },
+    where: { status: 'PUBLICADO', ...inStockFilter },
     include: productInclude,
     orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
     take: limit,
@@ -219,7 +227,7 @@ export async function getNewArrivals(limit = 4): Promise<Product[]> {
   }
 
   const rows = await prisma.product.findMany({
-    where: { status: 'PUBLICADO' },
+    where: { status: 'PUBLICADO', ...inStockFilter },
     include: productInclude,
     orderBy: { createdAt: 'desc' },
     take: limit,
@@ -241,7 +249,7 @@ export async function getPromotions(): Promise<Product[]> {
   // Prisma não compara duas colunas em `where`; filtramos em memória.
   // O catálogo é pequeno e a consulta já vem limitada a produtos publicados.
   const rows = await prisma.product.findMany({
-    where: { status: 'PUBLICADO', previousPriceCents: { not: null } },
+    where: { status: 'PUBLICADO', previousPriceCents: { not: null }, ...inStockFilter },
     include: productInclude,
     orderBy: { publishedAt: 'desc' },
   });
@@ -258,7 +266,7 @@ export async function getBlackFridayProducts(): Promise<Product[]> {
   }
 
   const rows = await prisma.product.findMany({
-    where: { status: 'PUBLICADO', blackFriday: true },
+    where: { status: 'PUBLICADO', blackFriday: true, ...inStockFilter },
     include: productInclude,
     orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
   });

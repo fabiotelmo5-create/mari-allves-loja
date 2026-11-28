@@ -398,6 +398,12 @@ export async function updateProductAction(
     }
   }
 
+  // Se o admin salvar sem estoque, arquiva como os demais produtos esgotados.
+  if (!hasStock && finalStatus === 'PUBLICADO') {
+    finalStatus = 'ARQUIVADO';
+    finalAutoArchived = true;
+  }
+
   if (finalStatus === 'PUBLICADO' && !finalImageUrl) {
     return { error: 'Envie uma foto para publicar o produto.' };
   }
