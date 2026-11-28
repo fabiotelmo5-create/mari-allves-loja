@@ -130,8 +130,8 @@ export default async function AdminStockPage({
                   <th className="px-4 py-3 font-medium">Produto</th>
                   <th className="px-4 py-3 font-medium">Tamanho / Cor</th>
                   <th className="px-4 py-3 font-medium">SKU</th>
-                  <th className="px-4 py-3 font-medium">Quantidade</th>
-                  <th className="px-4 py-3 font-medium">Situação</th>
+                  <th className="w-20 px-3 py-3 font-medium">QTD</th>
+                  <th className="min-w-[170px] px-4 py-3 font-medium">Situação</th>
                   <th className="px-4 py-3 text-right font-medium">Ações</th>
                 </tr>
               </thead>
@@ -153,10 +153,10 @@ export default async function AdminStockPage({
                       {[row.size, row.color].filter(Boolean).join(' / ') || '—'}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{row.sku}</td>
-                    <td className="px-4 py-3 font-medium">{row.quantity}</td>
-                    <td className="px-4 py-3">
+                    <td className="w-20 px-3 py-3 font-medium">{row.quantity}</td>
+                    <td className="min-w-[170px] px-4 py-3">
                       <span
-                        className={`rounded-full px-2 py-1 text-[10px] font-medium uppercase tracking-wide ${
+                        className={`inline-block whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-medium uppercase tracking-wide ${
                           row.situation === 'OK'
                             ? 'bg-emerald-50 text-emerald-700'
                             : row.situation === 'BAIXO'
